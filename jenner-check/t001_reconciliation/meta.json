@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_reconciliation",
+  "source_file": "reconciliation.sas",
+  "source_blob_sha": "d181516dca5919466080f776299548fa1b8f85c2",
+  "source_commit": "7edabcf1dbdc7430ce481c969e5100d9b2a29031",
+  "notes": "Macro %one imports AE/CM/MH CSVs, DATA steps harmonize columns, merge into COMPLETE, export xlsx. Edits: sample CSVs written inline by a leading data _null_ step (coded numeric term columns), absolute /folders paths changed to relative; analysis steps unchanged."
+}
