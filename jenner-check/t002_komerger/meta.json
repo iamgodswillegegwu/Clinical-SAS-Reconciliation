@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_komerger",
+  "source_file": "komerger.sas",
+  "source_blob_sha": "c508d17270cac59667a8b45c138f1ee68b313804",
+  "source_commit": "7edabcf1dbdc7430ce481c969e5100d9b2a29031",
+  "notes": "Macro %one imports AE/CM/MH CSVs, DATA steps harmonize columns, merge into COMPLETE, export xlsx. Edits: sample CSVs written inline by a leading data _null_ step (coded numeric term columns), absolute /folders paths changed to relative; analysis steps unchanged."
+}

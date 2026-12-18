@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-18T03:01:54.285063Z",
+  "_captured_run_id": "r_6376a77810cf459a95be20ffa66caea8",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "3 rows created in WORK.AE",
+    "2 rows created in WORK.CM",
+    "2 rows created in WORK.MH",
+    "NOTE: The data set WORK.COMPLETE has 7 observations and 17 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

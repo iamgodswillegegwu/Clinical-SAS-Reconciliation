@@ -1,0 +1,199 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Sample study files for this run (the original reads CSVs from /folders/myfolders/joe) */
+5          filename aecsv "ACP-2566-004_AE.csv";
+6          filename cmcsv "ACP-2566-004_CM.csv";
+7          filename mhcsv "ACP-2566-004_MH.csv";
+8          data _null_;
+9          file aecsv;
+10         put 'Subject,AETERM,AESTDAT,AEONG,AEENDAT,AEFREQ,AEOUT,AEACN,AETHER,AEREL,AESER';
+11         put '1001,10019211,2020-01-05,N,2020-01-07,Single,Recovered,None,N,Unrelated,N';
+12         put '1002,10028813,2020-02-10,Y,2020-02-20,Intermittent,Ongoing,Dose reduced,Y,Possible,N';
+13         put '1003,10037844,2020-03-01,N,2020-03-12,Continuous,Recovered,Drug withdrawn,Y,Probable,Y';
+14         file cmcsv;
+15         put 'Subject,CMTRT,CMINDC,CMSTDAT,CMONGO,CMENDAT,CMDOSU,CMDOSE,CMDOSFR,CMROUTE';
+16         put '1001,20001,Headache,2020-01-05,N,2020-01-06,mg,500,BID,Oral';
+17         put '1002,20002,Nausea,2020-02-10,Y,2020-02-12,mg,4,QD,Oral';
+18         file mhcsv;
+19         put 'Subject,MHTERM,MHBOD,MHSTDAT,MHONGO,MHENDAT';
+20         put '1001,30001,Respiratory,2010-05-01,Y,2010-06-01';
+21         put '1003,30002,Cardiovascular,2015-07-20,Y,2015-08-01';
+22         run;
+NOTE: Writing to fileref mhcsv (/tmp/work/r_6376a77810cf459a95be20ffa66caea8/ACP-2566-004_MH.csv)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+23
+24         %macro one (a = , b = );
+25         proc import
+26         datafile= "&a"
+27         out= Work.&b
+28         dbms=csv replace;
+29         guessingrows= max;
+30         run;
+31         %mend one;
+32
+33         %one (a = ACP-2566-004_AE.csv, b = AE );
+3 rows created in WORK.AE from ACP-2566-004_AE.csv.
+NOTE: WORK.AE data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34         %one (a = ACP-2566-004_CM.csv, b = CM );
+2 rows created in WORK.CM from ACP-2566-004_CM.csv.
+NOTE: WORK.CM data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35         %one (a = ACP-2566-004_MH.csv, b = MH );
+2 rows created in WORK.MH from ACP-2566-004_MH.csv.
+NOTE: WORK.MH data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         data CM1;
+38         retain Subject Domain CMTRT CMINDC CMSTDAT CMONGO CMENDAT CMDOSU CMDOSE CMDOSFR CMROUTE;
+39         set work.CM;
+40         Indication = '';
+41         Administered_Dose_at_Each_Intake = .;
+42         Reason_for_Medication = '';
+43         Dose_Unit = '';
+44         Frequency = '';
+45         Domain = 'CM';
+46         Route_of_Administration = '';
+47         keep Subject Domain CMTRT CMINDC CMSTDAT CMONGO CMENDAT CMDOSU CMDOSE CMDOSFR CMROUTE;
+48         rename Subject = Patient_ID;
+49         rename CMTRT  = Term;
+50         rename CMINDC = Indication;
+51         rename CMSTDAT = Start_Date;
+52         rename CMONGO = Continuing;
+53         rename CMENDAT = End_Date;
+54         rename CMDOSU = Dose_Unit;
+55         rename CMDOSE = Administered_Dose_at_Each_Intake;
+56         rename CMDOSFR = Frequency;
+57         rename CMROUTE = Route_of_Administration;
+58         run;
+
+NOTE: There were 2 observations read from the data set WORK.CM.
+NOTE: The data set WORK.CM1 has 2 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+59
+60         data AE1;
+61         retain Subject Domain AETERM AESTDAT AEONG AEENDAT AEFREQ AEOUT AEACN AETHER AEREL AESER;
+62         set work.AE;
+63         Indication = '';
+64         Administered_Dose_at_Each_Intake = .;
+65         Reason_for_Medication = '';
+66         Dose_Unit = '';
+67         Frequency = '';
+68         Domain = 'AE';
+69         Route_of_Administration = '';
+70         keep Subject Domain AETERM AESTDAT AEONG AEENDAT AEFREQ AEOUT AEACN AETHER AEREL AESER;
+71         set work.AE;
+72         format AETERM best12. ;
+73         rename Subject = Patient_ID;
+74         rename AETERM = Term;
+75         rename AESTDAT = Start_Date;
+76         rename AEONG = Continuing;
+77         rename AEENDAT = End_Date;
+78         rename AEFREQ = Frequency;
+79         rename AEOUT = Outcome;
+80         rename AEACN = AE_Action_Taken;
+81         rename AETHER = Con_Add_Medication_Given;
+82         rename AEREL = Relation_to_Study_Treat;
+83         rename AESER = Serious;
+84         run;
+
+NOTE: There were 3 observations read from the data set WORK.AE.
+NOTE: There were 3 observations read from the data set WORK.AE.
+NOTE: The data set WORK.AE1 has 3 observations and 12 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+85
+86         data MH1;
+87         retain Subject Domain MHTERM MHBOD MHSTDAT MHONGO MHENDAT;
+88         set work.MH;
+89         Indication = '';
+90         Administered_Dose_at_Each_Intake = .;
+91         Dose_Unit = '';
+92         Frequency = '';
+93         Reason_for_Medication = '';
+94         Route_of_Administration = '';
+95         Domain = 'MH';
+96         keep Subject Domain MHTERM MHBOD MHSTDAT MHONGO MHENDAT;
+97         set work.MH;
+98         format CMROUTE best12. ;
+99         rename Subject = Patient_ID;
+100        rename MHTERM = Term;
+101        rename MHBOD = Body_System;
+102        rename MHSTDAT = Start_Date;
+103        rename MHONGO = Continuing;
+104        rename MHENDAT = End_Date;
+105        run;
+NOTE: Variable CMROUTE is uninitialized.
+
+NOTE: There were 2 observations read from the data set WORK.MH.
+NOTE: There were 2 observations read from the data set WORK.MH.
+NOTE: The data set WORK.MH1 has 2 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+106
+107        data COMPLETE;
+108        merge work.AE1 work.CM1 work.MH1;
+109        by Domain;
+110
+111        proc sort data=work.complete out=work._comp_;
+
+NOTE: There were 3 observations read from the data set WORK.AE1.
+NOTE: There were 2 observations read from the data set WORK.CM1.
+NOTE: There were 2 observations read from the data set WORK.MH1.
+NOTE: The data set WORK.COMPLETE has 7 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+112        by Patient_ID;
+113
+114        proc export
+NOTE: There were 7 observations read from the data set WORK.COMPLETE.
+NOTE: The data set WORK._COMP_ has 7 observations and 17 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+115          data=work.COMPLETE
+116          dbms=xlsx
+117          outfile="ACP-2566-004_AE_CM_MH_.xlsx"
+118          replace;
+119        run;
+NOTE: The export data set has 7 observations and 17 variables.
+NOTE: "ACP-2566-004_AE_CM_MH_.xlsx" file was successfully created.
+NOTE: PROCEDURE EXPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
